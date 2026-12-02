@@ -11,6 +11,16 @@ Notes for AI coding agents (Claude Code, Cursor, Codex, etc.) working in this re
 - Both stacks bind the web UI to `$WEB_PORT` (8881), so run only one at a time.
 - Cypress E2E suite lives in `test/e2e/`. See the scripts in `package.json`.
 
+## Package security
+
+- `.npmrc` sets `ignore-scripts=true`. Never turn it off, globally or here. Dependency
+  install scripts (`postinstall` etc.) are the main npm supply-chain attack path.
+- Install with `npm run setup` (`npm ci --ignore-scripts` + Cypress binary). `ab-cli`
+  installs the same way and then runs each repo's own `postinstall` / `prepare` explicitly.
+- `npm run <name>` still runs our own scripts. Only automatic `pre*` / `post*` hooks are skipped.
+- If a repo truly needs a dependency's install step, opt in from that repo's own
+  `postinstall`, e.g. `"postinstall": "npm rebuild <pkg>"`. Don't re-enable scripts for everything.
+
 ## Frontend builds in the dev/test stack
 
 The `web` (nginx) service bind-mounts `developer/web/assets` to `/app/assets` and
