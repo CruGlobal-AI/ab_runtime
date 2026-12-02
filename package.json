@@ -20,7 +20,8 @@
       "shelljs": "^0.10.0"
    },
    "scripts": {
-      "setup": "npm ci --ignore-scripts && npm run cypress:install",
+      "postinstall": "cypress install",
+      "setup": "npm ci --ignore-scripts && npm run postinstall",
       "update": "./Update.sh",
       "cypress:open": "env-cmd cypress open --project ./test/e2e",
       "cypress:install": "cypress install",
