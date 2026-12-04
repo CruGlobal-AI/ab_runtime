@@ -1,18 +1,18 @@
 {
    "services": {
-      "api_sails": "2.8.0",
-      "appbuilder": "1.6.34",
+      "api_sails": "2.8.4",
+      "appbuilder": "1.6.39_p11700",
       "db": "1.0.1",
-      "custom_reports": "1.1.31_p11424",
-      "definition_manager": "1.5.5_p11424",
-      "file_processor": "1.2.20_p11422.c22001",
-      "log_manager": "1.2.4",
+      "custom_reports": "1.1.36_p11700",
+      "definition_manager": "1.5.11_p11700",
+      "file_processor": "1.2.25_p11700",
+      "log_manager": "1.2.5",
       "mcp_server": "master",
       "notification_email": "1.2.1",
-      "process_manager": "1.2.30_p11424",
+      "process_manager": "1.2.36_p11700",
       "relay": "2.0.0",
-      "tenant_manager": "1.2.4",
-      "user_manager": "1.2.30_p11422.c22001",
+      "tenant_manager": "1.2.5",
+      "user_manager": "1.2.35_p11700",
       "web": "2.1.5_d20200.p20201.c22001"
    },
    "version": "2.4.9"
