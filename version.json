@@ -1,7 +1,7 @@
 {
    "services": {
       "api_sails": "2.8.4",
-      "appbuilder": "1.6.39_p11700",
+      "appbuilder": "1.6.40_p11800",
       "db": "1.0.1",
       "custom_reports": "1.1.37_p11800",
       "definition_manager": "1.5.12_p11800",
