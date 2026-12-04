@@ -11,9 +11,9 @@ jobs:
   get-branch:
     name: Create a staging branch
     runs-on: ubuntu-latest
-    concurrency:
-       # Wait if another ci-branch is merging/being created
-       group: ci-branch
+    # No concurrency group here or in `update`: GitHub keeps only one pending run per
+    # group and cancels the rest, so a burst of service releases lost all but the last
+    # update. Both jobs are safe to run in parallel instead.
     outputs:
       branch: ${{ steps.set_branch.outputs.branch }}
     steps:
@@ -27,33 +27,52 @@ jobs:
       - id: set_branch
         run: echo "branch=CI/staging/$(npx semver -i patch $(npm pkg get version | awk -F \" '{ print $2 }'))" >> "$GITHUB_OUTPUT"
 
-      - uses: peterjgrainger/action-create-branch@v2.2.0
+      # Create the branch from master unless a parallel run already did.
+      - name: Create branch
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          branch: ${{ steps.set_branch.outputs.branch }}
-          sha: ${{ github.event.pull_request.head.sha }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ steps.set_branch.outputs.branch }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$BRANCH" > /dev/null 2>&1; then
+            echo "$BRANCH already exists"
+          else
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/heads/$BRANCH" -f sha="$(git rev-parse HEAD)" \
+              || gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$BRANCH" > /dev/null
+          fi
   update:
     name: Update `version.json`
     needs: get-branch
     runs-on: ubuntu-latest
-    concurrency:
-       group: ci-staging
+    env:
+      BRANCH: ${{ needs.get-branch.outputs.branch }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          ref: ${{ needs.get-branch.outputs.branch }}
+          ref: ${{ env.BRANCH }}
 
-      - name: Version Update
-        run: node versionUpdate.mjs service $SERVICE $VERSION
-
-      - name: Commit Change
-        id: commit_version
-        uses: EndBug/add-and-commit@v11
-        with:
-          message: Update ${{ env.SERVICE }} to ${{ env.VERSION }}
-          default_author: github_actions
+      # Other runs may push to the same staging branch at the same time. On a rejected
+      # push, start again from the new branch tip and redo the edit.
+      - name: Update version and push
+        run: |
+          git config user.name "github-actions"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3 4 5 6; do
+            git fetch origin "$BRANCH"
+            git reset --hard "origin/$BRANCH"
+            node versionUpdate.mjs service "$SERVICE" "$VERSION"
+            if git diff --quiet; then
+              echo "version.json already has $SERVICE $VERSION"
+              exit 0
+            fi
+            git commit -am "Update $SERVICE to $VERSION"
+            if git push origin "HEAD:$BRANCH"; then
+              exit 0
+            fi
+            sleep $((attempt * 5 + RANDOM % 10))
+          done
+          echo "Could not push to $BRANCH"
+          exit 1
 
   call-run-cy-test:
     name: Test
