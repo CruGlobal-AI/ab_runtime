@@ -5,7 +5,7 @@
       "db": "1.0.1",
       "custom_reports": "1.1.37_p11800",
       "definition_manager": "1.5.12_p11800",
-      "file_processor": "1.2.25_p11700",
+      "file_processor": "1.2.26_p11800",
       "log_manager": "1.2.5",
       "mcp_server": "master",
       "notification_email": "1.2.2",
