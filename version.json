@@ -9,7 +9,7 @@
       "log_manager": "1.2.5",
       "mcp_server": "master",
       "notification_email": "1.2.2",
-      "process_manager": "1.2.36_p11700",
+      "process_manager": "1.2.37_p11800",
       "relay": "2.0.0",
       "tenant_manager": "1.2.5",
       "user_manager": "1.2.35_p11700",
