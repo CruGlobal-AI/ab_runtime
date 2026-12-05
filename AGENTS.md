@@ -54,6 +54,17 @@ Those lines are far apart, so a core change for the PWA needs a second commit on
 Services also pin their own class_core (in `ab_platform_service`), so add the platform class
 there before any service bumps core past the change.
 
+### Testing and merging a change across repos
+
+class_core E2E and the shared PWA / web E2E pick up a branch with the **same name as the PR
+branch** in `ab_platform_web`, `appbuilder_platform_service` and `kitchensink_app` (class_core) or
+`kitchensink_app` (PWA / web). So use one branch name in every repo the change touches, open all
+the PRs, and they test against each other. No reruns waiting on merges.
+
+Merge order: `appbuilder_platform_service` → `ab_platform_web` / ABDesigner / `kitchensink_app` →
+class_core (`v2`, then `importOnly`) → PWA. Matching only runs on open PRs, so the post-merge run
+uses each repo's master.
+
 ## Running E2E tests from the shell
 
 ```sh
