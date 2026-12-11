@@ -26,8 +26,9 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
 
+      # Install only semver, outside the repo, so we skip the full dependency tree.
       - name: Install semver package
-        run: npm i semver
+        run: npm install --no-save --ignore-scripts --prefix "$RUNNER_TEMP/semver" semver@7
 
       - name: Increment the Runtime Version
         uses: actions/github-script@v8
@@ -37,7 +38,7 @@ jobs:
         with:
           result-encoding: string
           script: |
-            const semver = require('semver');
+            const semver = require(`${process.env.RUNNER_TEMP}/semver/node_modules/semver`);
             const type = process.env.TYPE;
             const output = [];
             const listeners = {
@@ -60,7 +61,7 @@ jobs:
 
       - name: Commit Change
         id: commit_version
-        uses: EndBug/add-and-commit@v9
+        uses: EndBug/add-and-commit@v11
         env:
           NEW_VERSION: ${{ steps.increment_version.outputs.new_version }}
         with:

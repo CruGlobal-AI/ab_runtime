@@ -22,10 +22,8 @@ jobs:
         with:
           ref: master
 
-      - run: npm i semver
-
       - id: set_branch
-        run: echo "branch=CI/staging/$(npx semver -i patch $(npm pkg get version | awk -F \" '{ print $2 }'))" >> "$GITHUB_OUTPUT"
+        run: echo "branch=CI/staging/$(npx -y semver@7 -i patch $(npm pkg get version | awk -F \" '{ print $2 }'))" >> "$GITHUB_OUTPUT"
 
       # Create the branch from master unless a parallel run already did.
       - name: Create branch
