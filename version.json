@@ -7,7 +7,7 @@
       "definition_manager": "1.5.12_p11800",
       "file_processor": "1.2.26_p11800",
       "log_manager": "1.2.5",
-      "mcp_server": "master",
+      "mcp_server": "0.1.1",
       "notification_email": "1.2.2",
       "process_manager": "1.2.37_p11800",
       "relay": "2.0.0",
