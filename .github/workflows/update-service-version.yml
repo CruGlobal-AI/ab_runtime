@@ -151,6 +151,18 @@ jobs:
           generateReleaseNotes: true
           token: ${{ secrets.GITHUB_TOKEN }}
 
+      # A failed test run opens a PR from this branch. When a re-run then passes, the
+      # update lands here instead, so close that PR rather than leave it open with no branch.
+      - name: Close PRs from ${{ env.BRANCH }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NEW_VERSION: ${{ needs.call-bump-version.outputs.new_version }}
+        run: |
+          for pr in $(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number --jq '.[].number'); do
+            gh pr close "$pr" --repo "$GITHUB_REPOSITORY" \
+              --comment "Landed on \`master\` as [v$NEW_VERSION](https://github.com/$GITHUB_REPOSITORY/releases/tag/v$NEW_VERSION) after the tests passed on a re-run."
+          done
+
       - name: Delete branch ${{ env.BRANCH }}
         uses: dawidd6/action-delete-branch@v3
         with:
