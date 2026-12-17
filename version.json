@@ -1,16 +1,16 @@
 {
    "services": {
-      "api_sails": "2.8.4",
+      "api_sails": "3.0.0",
       "appbuilder": "1.6.40_p11800",
       "db": "1.0.1",
       "custom_reports": "1.1.37_p11800",
-      "definition_manager": "1.5.12_p11800",
+      "definition_manager": "2.0.0",
       "file_processor": "1.2.26_p11800",
       "log_manager": "1.2.5",
       "mcp_server": "0.1.1",
       "notification_email": "1.2.2",
       "process_manager": "1.2.37_p11800",
-      "relay": "2.0.0",
+      "relay": "3.0.0",
       "tenant_manager": "1.2.5",
       "user_manager": "1.2.36_p11800",
       "web": "2.1.13_d20300.p20301.c22001"
